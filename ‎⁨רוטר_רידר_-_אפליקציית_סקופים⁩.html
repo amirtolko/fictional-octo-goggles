@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="רוטר רידר" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>רוטר רידר - סקופים וחדשות</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #dc2626;
+      --accent-soft: #fef2f2;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --green: #16a34a;
+      --green-soft: #f0fdf4;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --safe-top: env(safe-area-inset-top, 12px);
+      --safe-bottom: env(safe-area-inset-bottom, 16px);
+    }
+
+    html.dark {
+      --bg: #090d16;
+      --surface: #131b2e;
+      --surface-alt: #1b253c;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #23304d;
+      --accent: #ef4444;
+      --accent-soft: rgba(239, 68, 68, 0.14);
+      --blue: #60a5fa;
+      --blue-soft: rgba(96, 165, 250, 0.14);
+      --green: #4ade80;
+      --green-soft: rgba(74, 222, 128, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* App Shell */
+    .app-shell {
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding-top: max(var(--safe-top), 10px);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 16px;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #dc2626, #991b1b);
+      color: #fff;
+      font-weight: 800;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(220, 38, 38, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      color: var(--amber);
+      border: 1px solid rgba(217, 119, 6, 0.25);
+    }
+
+    .status-pill.live {
+      background: var(--green-soft);
+      color: var(--green);
+      border-color: rgba(22, 163, 74, 0.25);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .icon-btn:active {
+      background: var(--surface-alt);
+      transform: scale(0.93);
+    }
+
+    .icon-btn svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .spin {
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      100% { transform: rotate(-360deg); }
+    }
+
+    /* Search */
+    .search-wrap {
+      padding: 0 16px 10px;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 9px 36px 9px 34px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+    }
+
+    .search-icon {
+      position: absolute;
+      right: 11px;
+      width: 16px;
+      height: 16px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .clear-search {
+      position: absolute;
+      left: 8px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 16px;
+      cursor: pointer;
+      padding: 4px;
+      display: none;
+    }
+
+    /* Categories */
+    .cats-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 0 16px 10px;
+      scrollbar-width: none;
+    }
+
+    .cats-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-chip {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+
+    .cat-chip.active {
+      background: var(--text);
+      color: var(--surface);
+      border-color: var(--text);
+    }
+
+    /* Main Feed */
+    main {
+      flex: 1;
+      padding: 12px 14px calc(76px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.12s ease;
+    }
+
+    .card:active {
+      transform: scale(0.985);
+    }
+
+    .card.urgent {
+      border-right: 4px solid var(--accent);
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .badge-red {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .badge-amber {
+      background: #f59e0b;
+      color: #fff;
+    }
+
+    .badge-cat {
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .time-text {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .card-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      line-height: 1.42;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .author-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    .avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stats-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .replies-pill {
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+    }
+
+    .bookmark-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+    }
+
+    .bookmark-btn.saved {
+      color: var(--accent);
+    }
+
+    /* Bottom Navigation */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      max-width: 520px;
+      margin: 0 auto;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 8px max(var(--safe-bottom), 8px);
+      z-index: 30;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      padding: 4px 16px;
+      position: relative;
+    }
+
+    .nav-item.active {
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .nav-item svg {
+      width: 21px;
+      height: 21px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+    }
+
+    .nav-badge {
+      position: absolute;
+      top: 0;
+      right: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      min-width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+    }
+
+    /* Thread Drawer / Modal */
+    .drawer {
+      position: fixed;
+      inset: 0;
+      max-width: 520px;
+      margin: 0 auto;
+      background: var(--bg);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+      pointer-events: auto;
+    }
+
+    .drawer-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: max(var(--safe-top), 10px) 14px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .back-btn {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: none;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .ext-link {
+      background: var(--blue);
+      color: #fff;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 14px calc(30px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .op-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .op-title {
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.4;
+      margin-bottom: 10px;
+    }
+
+    .op-author-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-alt);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      margin-bottom: 14px;
+      color: var(--text-muted);
+    }
+
+    .op-content {
+      font-size: 15px;
+      line-height: 1.65;
+      white-space: pre-line;
+      word-break: break-word;
+    }
+
+    .reply-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+    }
+
+    .reply-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 6px;
+      color: var(--text-muted);
+    }
+
+    .reply-num {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+
+    .reply-body {
+      font-size: 14.5px;
+      line-height: 1.55;
+      white-space: pre-line;
+      word-break: break-word;
+    }
+
+    /* Settings Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(4px);
+      z-index: 60;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background: var(--surface);
+      width: 100%;
+      max-width: 520px;
+      border-radius: 24px 24px 0 0;
+      padding: 20px 18px calc(24px + var(--safe-bottom));
+      max-height: 90vh;
+      overflow-y: auto;
+      border-top: 1px solid var(--border);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .url-input {
+      width: 100%;
+      direction: ltr;
+      text-align: left;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 12px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .url-input:focus {
+      border-color: var(--blue);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .info-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .info-box strong {
+      color: var(--text);
+    }
+
+    /* Empty & Loading States */
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-state h3 {
+      color: var(--text);
+      font-size: 16px;
+      margin-bottom: 6px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: calc(var(--safe-top) + 14px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 100;
+      white-space: nowrap;
+    }
+
+    html.dark .toast {
+      background: #f8fafc;
+      color: #0f172a;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header>
+      <div class="header-top">
+        <div class="brand">
+          <div class="logo-badge">ר</div>
+          <div>
+            <div class="brand-title">
+              <span>רוטר רידר</span>
+              <span id="statusPill" class="status-pill">מצב הדגמה</span>
+            </div>
+            <div id="subStatus" class="brand-sub">מוכן לקריאה • רוטר.נט</div>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button class="icon-btn" id="refreshBtn" onclick="refreshFeed()" aria-label="רענן">
+            <svg id="refreshIcon" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+          </button>
+          <button class="icon-btn" onclick="toggleTheme()" aria-label="מצב תצוגה">
+            <svg id="themeIcon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+          <button class="icon-btn" onclick="openSettings()" aria-label="הגדרות">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="search-wrap">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" id="searchInput" placeholder="חיפוש בכותרת או שם כותב..." oninput="onSearchInput(this.value)" />
+          <button class="clear-search" id="clearSearchBtn" onclick="clearSearch()">✕</button>
+        </div>
+      </div>
+
+      <!-- Category Chips -->
+      <div class="cats-bar" id="catsBar"></div>
+    </header>
+
+    <!-- Main Feed -->
+    <main id="feedList"></main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" id="nav-feed" onclick="setTab('feed')">
+        <svg viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+        <span>סקופים</span>
+      </button>
+      <button class="nav-item" id="nav-hot" onclick="setTab('hot')">
+        <svg viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+        <span>חמים עכשיו</span>
+      </button>
+      <button class="nav-item" id="nav-saved" onclick="setTab('saved')">
+        <svg viewBox="0 0 24 24"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+        <span>שמורים</span>
+        <span class="nav-badge" id="savedCountBadge">0</span>
+      </button>
+    </nav>
+
+    <!-- Thread Reader Drawer -->
+    <section class="drawer" id="threadDrawer" aria-hidden="true">
+      <div class="drawer-header">
+        <button class="back-btn" onclick="closeThread()">
+          <span>›</span>
+          <span>חזרה לרשימה</span>
+        </button>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button class="icon-btn" id="drawerBookmarkBtn" onclick="toggleDrawerBookmark()" aria-label="שמור">
+            <svg viewBox="0 0 24 24"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+          </button>
+          <a id="drawerExtLink" href="https://rotter.net/forum/scoops1/" target="_blank" rel="noopener noreferrer" class="ext-link">
+            <span>פתח ברוטר.נט</span>
+            <span>↗</span>
+          </a>
+        </div>
+      </div>
+      <div class="drawer-body" id="drawerBody"></div>
+    </section>
+
+    <!-- Settings Modal -->
+    <div class="modal-backdrop" id="settingsModal" onclick="if(event.target===this) closeSettings()">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <div class="modal-title">הגדרות וחיבור שרת</div>
+          <button class="icon-btn" onclick="closeSettings()">✕</button>
+        </div>
+
+        <label class="field-label" for="workerUrlInput">כתובת ה-Cloudflare Worker שלך:</label>
+        <input type="url" id="workerUrlInput" class="url-input" placeholder="https://rotter-worker.amirtolko1.workers.dev" />
+
+        <div class="btn-row">
+          <button class="btn-primary" onclick="saveAndTestWorker()">שמור ובדוק חיבור</button>
+          <button class="btn-secondary" onclick="resetAllData()">איפוס נתונים</button>
+        </div>
+
+        <div class="info-box">
+          <strong>איך להוסיף כאפליקציה למסך הבית באייפון?</strong><br />
+          1. פתח קובץ/דף זה בדפדפן <strong>Safari</strong>.<br />
+          2. לחץ על כפתור ה<strong>שיתוף</strong> (הריבוע עם החץ למעלה) בתחתית המסך.<br />
+          3. גלול מטה ובחר <strong>״הוסף למסך הבית״ (Add to Home Screen)</strong>.
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script>
+    // ==========================================
+    // SAFE STORAGE HELPERS (CRASH-PROOF)
+    // ==========================================
+    const Storage = {
+      get(key, fallback) {
+        try {
+          const raw = window.localStorage.getItem(key);
+          return raw !== null ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      },
+      set(key, value) {
+        try {
+          window.localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {
+          // Ignore storage quota or private-mode errors
+        }
+      },
+      clear() {
+        try {
+          window.localStorage.removeItem('rr_worker_url');
+          window.localStorage.removeItem('rr_saved_ids');
+          window.localStorage.removeItem('rr_cached_threads');
+        } catch (e) {}
+      }
+    };
+
+    // ==========================================
+    // DEFAULT DEMO DATA (FALLBACK WHEN OFFLINE)
+    // ==========================================
+    const CATEGORIES = [
+      { id: 'all', label: 'הכל' },
+      { id: 'security', label: 'ביטחון וצבא' },
+      { id: 'politics', label: 'פוליטי ומדיני' },
+      { id: 'economy', label: 'כלכלה' },
+      { id: 'tech', label: 'טכנולוגיה' }
+    ];
+
+    const DEMO_THREADS = [
+      {
+        id: 'demo-1',
+        url: 'https://rotter.net/forum/scoops1/',
+        title: 'ראשוני: הערכת מצב ביטחונית מיוחדת תכונס הערב בקריה בהשתתפות ראשי מערכת הביטחון',
+        author: 'מבזקן_צפוני',
+        time: '17:18',
+        date: 'היום',
+        repliesCount: 42,
+        badge: 'ראשוני',
+        urgent: true,
+        category: 'security',
+        demoBody: 'על פי גורמים המעורים בפרטים, הדיון צפוי לעסוק בהיערכות המבצעית בגזרות השונות לקראת השבוע הקרוב ובתיאום המודיעיני מול השותפות האזוריות.\n\nמלשכת שר הביטחון נמסר כי מדובר בהתייעצות שגרתית שנקבעה מראש.'
+      },
+      {
+        id: 'demo-2',
+        url: 'https://rotter.net/forum/scoops1/',
+        title: 'בלעדי: בנק ישראל בוחן הקלות חדשות במסלולי המשכנתאות לזוגות צעירים ברבעון הקרוב',
+        author: 'כלכלן_בכיר',
+        time: '16:54',
+        date: 'היום',
+        repliesCount: 19,
+        badge: 'בלעדי',
+        urgent: false,
+        category: 'economy',
+        demoBody: 'בדיונים פנימיים שנערכו בימים האחרונים בפיקוח על הבנקים עלתה הצעה להגמיש את מגבלת יחס ההחזר מההכנסה עבור רוכשי דירה ראשונה בפריפריה.'
+      },
+      {
+        id: 'demo-3',
+        url: 'https://rotter.net/forum/scoops1/',
+        title: 'אפל שחררה עדכון אבטחה דחוף ל-iOS: מומלץ לעדכן את האייפון בהקדם האפשרי',
+        author: 'טכנוקרט',
+        time: '16:30',
+        date: 'היום',
+        repliesCount: 31,
+        badge: null,
+        urgent: true,
+        category: 'tech',
+        demoBody: 'חברת אפל פרסמה עדכון תוכנה קריטי הסוגר פרצות אבטחה במנוע הדפדפן WebKit. ניתן לעדכן דרך הגדרות -> כללי -> עדכוני תוכנה.'
+      },
+      {
+        id: 'demo-4',
+        url: 'https://rotter.net/forum/scoops1/',
+        title: 'לקראת ההצבעה במליאה: פשרה מסתמנת בין משרד האוצר לוועדת הכספים על תקציב התחבורה',
+        author: 'פרלמנטר',
+        time: '15:45',
+        date: 'היום',
+        repliesCount: 27,
+        badge: null,
+        urgent: false,
+        category: 'politics',
+        demoBody: 'לאחר שיחות שנמשכו אל תוך הלילה, הצדדים הגיעו להבנות לפיהן יוחזרו כ-450 מיליון ש"ח לטובת פרויקטי תשתית ותחבורה ציבורית.'
+      }
+    ];
+
+    // ==========================================
+    // APP STATE
+    // ==========================================
+    const state = {
+      workerUrl: Storage.get('rr_worker_url', ''),
+      savedIds: Storage.get('rr_saved_ids', []),
+      threads: [],
+      isLive: false,
+      activeTab: 'feed',     // 'feed' | 'hot' | 'saved'
+      activeCategory: 'all',
+      searchQuery: '',
+      activeThread: null,
+      darkMode: Storage.get('rr_dark_mode', false)
+    };
+
+    // ==========================================
+    // CLASSIFICATION & NORMALIZATION
+    // ==========================================
+    function detectCategory(title) {
+      const t = String(title || '');
+      if (/צה"ל|צבא|ביטחון|פיגוע|אזעק|רקט|חמאס|חיזבאללה|איראן|חיסול|שב"כ|משטרה/.test(t)) return 'security';
+      if (/ממשלה|כנסת|שר |ראש הממשלה|בג"ץ|קואליציה|אופוזיציה|בחירות|מדיני|ארה"ב|טראמפ/.test(t)) return 'politics';
+      if (/בנק|כלכל|מדד|ריבית|נדל"ן|דיור|שקל|דולר|בורסה|אוצר|תקציב|מחיר/.test(t)) return 'economy';
+      if (/אפל|אייפון|גוגל|בינה מלאכותית|AI|סייבר|טכנולוג|הייטק|סטארט|חלל/.test(t)) return 'tech';
+      return 'security';
+    }
+
+    function normalizeThread(raw, index) {
+      if (!raw || typeof raw !== 'object') return null;
+      const title = String(raw.title || '').trim();
+      if (!title) return null;
+      const repliesCount = Number(raw.repliesCount) || 0;
+      const urgent = Boolean(raw.urgent) || /ראשוני|דחוף|מתפרץ|הותר לפרסום/.test(title) || repliesCount >= 25;
+      return {
+        id: String(raw.id || `item-${index}`),
+        url: String(raw.url || 'https://rotter.net/forum/scoops1/'),
+        title,
+        author: String(raw.author || 'גולש רוטר').trim(),
+        time: String(raw.time || '').trim(),
+        date: String(raw.date || 'היום').trim(),
+        repliesCount,
+        badge: raw.badge ? String(raw.badge) : (urgent ? 'ראשוני' : null),
+        urgent,
+        category: raw.category || detectCategory(title),
+        demoBody: raw.demoBody || ''
+      };
+    }
+
+    // ==========================================
+    // INITIALIZATION
+    // ==========================================
+    function init() {
+      if (state.darkMode) {
+        document.documentElement.classList.add('dark');
+      }
+      const cached = Storage.get('rr_cached_threads', null);
+      if (Array.isArray(cached) && cached.length > 0) {
+        state.threads = cached.map(normalizeThread).filter(Boolean);
+      } else {
+        state.threads = DEMO_THREADS.map(normalizeThread).filter(Boolean);
+      }
+
+      renderCategories();
+      updateSavedBadge();
+      updateStatusUI();
+      renderFeed();
+
+      if (state.workerUrl) {
+        refreshFeed(true);
+      }
+    }
+
+    // ==========================================
+    // NETWORK FETCHING (WORKER PROXY)
+    // ==========================================
+    async function refreshFeed(silent = false) {
+      const icon = document.getElementById('refreshIcon');
+      if (icon) icon.classList.add('spin');
+
+      if (!state.workerUrl) {
+        await new Promise(r => setTimeout(r, 350));
+        state.isLive = false;
+        updateStatusUI();
+        renderFeed();
+        if (icon) icon.classList.remove('spin');
+        if (!silent) showToast('מוצג מצב הדגמה (הגדר Worker לחיבור חי)');
+        return;
+      }
+
+      try {
+        const cleanUrl = state.workerUrl.replace(/\/+$/, '');
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 12000);
+
+        const res = await fetch(cleanUrl, {
+          method: 'GET',
+          headers: { 'Accept': 'application/json' },
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        const rawList = Array.isArray(data.threads) ? data.threads : [];
+        const normalized = rawList.map(normalizeThread).filter(Boolean);
+
+        if (normalized.length > 0) {
+          state.threads = normalized;
+          state.isLive = true;
+          Storage.set('rr_cached_threads', normalized);
+          updateStatusUI();
+          renderFeed();
+          if (!silent) showToast(`עודכנו ${normalized.length} סקופים חיים מרוטר`);
+        } else {
+          state.isLive = false;
+          updateStatusUI();
+          if (!silent) showToast('השרת החזיר רשימה ריקה — מוצג מטמון');
+        }
+      } catch (err) {
+        state.isLive = false;
+        updateStatusUI();
+        if (!silent) showToast('שגיאה בחיבור לשרת המתווך — מוצג מטמון');
+      } finally {
+        if (icon) icon.classList.remove('spin');
+      }
+    }
+
+    function updateStatusUI() {
+      const pill = document.getElementById('statusPill');
+      const sub = document.getElementById('subStatus');
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      if (state.isLive) {
+        pill.textContent = 'חיבור חי';
+        pill.className = 'status-pill live';
+        sub.textContent = `סונכרן ב-${timeStr} • רוטר.נט`;
+      } else if (state.workerUrl) {
+        pill.textContent = 'מטמון / אופליין';
+        pill.className = 'status-pill';
+        sub.textContent = `מוגדר שרת • ${timeStr}`;
+      } else {
+        pill.textContent = 'מצב הדגמה';
+        pill.className = 'status-pill';
+        sub.textContent = 'לחץ על גלגל השיניים לחיבור חי';
+      }
+    }
+
+    // ==========================================
+    // RENDERING FEED & FILTERS
+    // ==========================================
+    function renderCategories() {
+      const bar = document.getElementById('catsBar');
+      bar.style.display = state.activeTab === 'saved' ? 'none' : 'flex';
+      bar.innerHTML = CATEGORIES.map(cat => `
+        <button class="cat-chip ${state.activeCategory === cat.id ? 'active' : ''}"
+                onclick="selectCategory('${cat.id}')">
+          ${escapeHtml(cat.label)}
+        </button>
+      `).join('');
+    }
+
+    function selectCategory(catId) {
+      state.activeCategory = catId;
+      renderCategories();
+      renderFeed();
+    }
+
+    function setTab(tab) {
+      state.activeTab = tab;
+      ['feed', 'hot', 'saved'].forEach(t => {
+        const el = document.getElementById(`nav-${t}`);
+        if (el) el.classList.toggle('active', t === tab);
+      });
+      renderCategories();
+      renderFeed();
+    }
+
+    function onSearchInput(val) {
+      state.searchQuery = String(val || '').trim().toLowerCase();
+      document.getElementById('clearSearchBtn').style.display = state.searchQuery ? 'block' : 'none';
+      renderFeed();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('searchInput');
+      input.value = '';
+      onSearchInput('');
+    }
+
+    function getFilteredThreads() {
+      return state.threads.filter(item => {
+        if (state.activeTab === 'hot' && !item.urgent && item.repliesCount < 15) return false;
+        if (state.activeTab === 'saved' && !state.savedIds.includes(item.id)) return false;
+        if (state.activeTab !== 'saved' && state.activeCategory !== 'all' && item.category !== state.activeCategory) {
+          return false;
+        }
+        if (state.searchQuery) {
+          const haystack = `${item.title} ${item.author}`.toLowerCase();
+          if (!haystack.includes(state.searchQuery)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderFeed() {
+      const container = document.getElementById('feedList');
+      const items = getFilteredThreads();
+
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <h3>${state.activeTab === 'saved' ? 'אין עדיין סקופים שמורים' : 'לא נמצאו סקופים תואמים'}</h3>
+            <p>${state.activeTab === 'saved' ? 'לחץ על אייקון הסימנייה בכל סקופ כדי לשמור אותו כאן.' : 'נסה לנקות את החיפוש או לעבור לקטגוריה אחרת.'}</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = items.map(item => {
+        const isSaved = state.savedIds.includes(item.id);
+        const catObj = CATEGORIES.find(c => c.id === item.category);
+        const catLabel = catObj ? catObj.label : 'סקופים';
+
+        return `
+          <article class="card ${item.urgent ? 'urgent' : ''}" onclick="openThread('${escapeAttr(item.id)}')">
+            <div class="card-meta">
+              <div class="badges">
+                ${item.badge ? `<span class="badge ${item.badge === 'בלעדי' ? 'badge-amber' : 'badge-red'}">${escapeHtml(item.badge)}</span>` : ''}
+                <span class="badge badge-cat">${escapeHtml(catLabel)}</span>
+              </div>
+              <span class="time-text">${escapeHtml(item.time || item.date)}</span>
+            </div>
+
+            <h2 class="card-title">${escapeHtml(item.title)}</h2>
+
+            <div class="card-footer">
+              <div class="author-wrap">
+                <div class="avatar">${escapeHtml(item.author.charAt(0) || 'ר')}</div>
+                <span>${escapeHtml(item.author)}</span>
+              </div>
+
+              <div class="stats-wrap">
+                ${item.repliesCount > 0 ? `<span class="replies-pill">💬 ${item.repliesCount}</span>` : ''}
+                <button class="bookmark-btn ${isSaved ? 'saved' : ''}"
+                        onclick="toggleBookmark(event, '${escapeAttr(item.id)}')"
+                        aria-label="שמור">
+                  <svg width="18" height="18" viewBox="0 0 24 24"
+                       fill="${isSaved ? 'currentColor' : 'none'}"
+                       stroke="currentColor" stroke-width="2">
+                    <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // ==========================================
+    // THREAD READER DRAWER
+    // ==========================================
+    async function openThread(id) {
+      const item = state.threads.find(t => t.id === id);
+      if (!item) return;
+
+      state.activeThread = item;
+      const drawer = document.getElementById('threadDrawer');
+      const body = document.getElementById('drawerBody');
+      const extLink = document.getElementById('drawerExtLink');
+
+      extLink.href = item.url || 'https://rotter.net/forum/scoops1/';
+      updateDrawerBookmarkUI();
+      drawer.classList.add('open');
+      drawer.setAttribute('aria-hidden', 'false');
+      body.scrollTop = 0;
+
+      // Render immediate header + loading/demo content
+      body.innerHTML = `
+        <div class="op-card">
+          <h1 class="op-title">${escapeHtml(item.title)}</h1>
+          <div class="op-author-bar">
+            <strong>${escapeHtml(item.author)}</strong>
+            <span>${escapeHtml(item.time)} ${item.date ? '• ' + escapeHtml(item.date) : ''}</span>
+          </div>
+          <div class="op-content">${
+            state.workerUrl && !item.id.startsWith('demo-')
+              ? 'טוען את תוכן האשכול והתגובות מרוטר...'
+              : escapeHtml(item.demoBody || 'לחץ על הכפתור הכחול למעלה ״פתח ברוטר.נט״ לקריאת הדיון המלא באתר.')
+          }</div>
+        </div>
+      `;
+
+      // If Worker URL is configured and this is a live thread, fetch full thread JSON
+      if (state.workerUrl && !item.id.startsWith('demo-')) {
+        try {
+          const cleanUrl = state.workerUrl.replace(/\/+$/, '');
+          const endpoint = `${cleanUrl}?thread=${encodeURIComponent(item.url)}`;
+          const res = await fetch(endpoint);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+
+          const op = data.op || {};
+          const replies = Array.isArray(data.replies) ? data.replies : [];
+
+          body.innerHTML = `
+            <div class="op-card">
+              <h1 class="op-title">${escapeHtml(data.title || item.title)}</h1>
+              <div class="op-author-bar">
+                <strong>${escapeHtml(op.author || item.author)}</strong>
+                <span>${escapeHtml(op.time || item.time)}</span>
+              </div>
+              <div class="op-content">${escapeHtml(op.content || 'לא נמצא תוכן טקסטואלי. ניתן לפתוח את האשכול המקורי דרך הכפתור למעלה.')}</div>
+            </div>
+
+            ${replies.length > 0 ? `
+              <div style="font-size:13px;font-weight:800;color:var(--text-muted);padding:4px 2px;">
+                תגובות באשכול (${replies.length})
+              </div>
+              ${replies.map((r, idx) => `
+                <div class="reply-card">
+                  <div class="reply-head">
+                    <div>
+                      <span class="reply-num">#${idx + 1}</span>
+                      <strong>${escapeHtml(r.author || 'מגיב')}</strong>
+                    </div>
+                    <span>${escapeHtml(r.time || '')}</span>
+                  </div>
+                  <div class="reply-body">${escapeHtml(r.content || '')}</div>
+                </div>
+              `).join('')}
+            ` : ''}
+          `;
+        } catch (err) {
+          body.innerHTML = `
+            <div class="op-card">
+              <h1 class="op-title">${escapeHtml(item.title)}</h1>
+              <div class="op-author-bar">
+                <strong>${escapeHtml(item.author)}</strong>
+                <span>${escapeHtml(item.time)}</span>
+              </div>
+              <div class="op-content">לא ניתן היה למשוך את תוכן האשכול הפנימי (ייתכן שרוטר חוסם גישה אוטומטית לעמוד זה). לחץ על <strong>״פתח ברוטר.נט״</strong> למעלה לצפייה ישירה בדפדפן.</div>
+            </div>
+          `;
+        }
+      }
+    }
+
+    function closeThread() {
+      const drawer = document.getElementById('threadDrawer');
+      drawer.classList.remove('open');
+      drawer.setAttribute('aria-hidden', 'true');
+      state.activeThread = null;
+    }
+
+    // ==========================================
+    // BOOKMARKS & THEME
+    // ==========================================
+    function toggleBookmark(e, id) {
+      e.stopPropagation();
+      const idx = state.savedIds.indexOf(id);
+      if (idx === -1) {
+        state.savedIds.push(id);
+        showToast('נשמר למועדפים');
+      } else {
+        state.savedIds.splice(idx, 1);
+        showToast('הוסר מהשמורים');
+      }
+      Storage.set('rr_saved_ids', state.savedIds);
+      updateSavedBadge();
+      renderFeed();
+    }
+
+    function toggleDrawerBookmark() {
+      if (!state.activeThread) return;
+      const id = state.activeThread.id;
+      const idx = state.savedIds.indexOf(id);
+      if (idx === -1) {
+        state.savedIds.push(id);
+        showToast('נשמר למועדפים');
+      } else {
+        state.savedIds.splice(idx, 1);
+        showToast('הוסר מהשמורים');
+      }
+      Storage.set('rr_saved_ids', state.savedIds);
+      updateSavedBadge();
+      updateDrawerBookmarkUI();
+      renderFeed();
+    }
+
+    function updateDrawerBookmarkUI() {
+      if (!state.activeThread) return;
+      const btn = document.getElementById('drawerBookmarkBtn');
+      const isSaved = state.savedIds.includes(state.activeThread.id);
+      btn.style.color = isSaved ? 'var(--accent)' : 'var(--text)';
+      btn.innerHTML = `<svg viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>`;
+    }
+
+    function updateSavedBadge() {
+      const badge = document.getElementById('savedCountBadge');
+      badge.textContent = state.savedIds.length;
+      badge.style.display = state.savedIds.length > 0 ? 'flex' : 'none';
+    }
+
+    function toggleTheme() {
+      state.darkMode = !state.darkMode;
+      document.documentElement.classList.toggle('dark', state.darkMode);
+      Storage.set('rr_dark_mode', state.darkMode);
+      showToast(state.darkMode ? 'מצב כהה הופעל' : 'מצב בהיר הופעל');
+    }
+
+    // ==========================================
+    // SETTINGS MODAL
+    // ==========================================
+    function openSettings() {
+      document.getElementById('workerUrlInput').value = state.workerUrl || '';
+      document.getElementById('settingsModal').classList.add('open');
+    }
+
+    function closeSettings() {
+      document.getElementById('settingsModal').classList.remove('open');
+    }
+
+    async function saveAndTestWorker() {
+      const raw = document.getElementById('workerUrlInput').value.trim();
+      if (!raw) {
+        showToast('נא להזין כתובת Worker תקינה');
+        return;
+      }
+      const normalized = raw.startsWith('http') ? raw : `https://${raw}`;
+      state.workerUrl = normalized;
+      Storage.set('rr_worker_url', normalized);
+      closeSettings();
+      await refreshFeed(false);
+    }
+
+    function resetAllData() {
+      Storage.clear();
+      state.workerUrl = '';
+      state.savedIds = [];
+      state.isLive = false;
+      state.threads = DEMO_THREADS.map(normalizeThread).filter(Boolean);
+      document.getElementById('workerUrlInput').value = '';
+      updateSavedBadge();
+      updateStatusUI();
+      renderFeed();
+      closeSettings();
+      showToast('כל הנתונים והמטמון אופסו בהצלחה');
+    }
+
+    // ==========================================
+    // SECURITY & UI UTILITIES
+    // ==========================================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeAttr(str) {
+      return String(str ?? '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    // Boot safely
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  </script>
+</body>
+</html>
